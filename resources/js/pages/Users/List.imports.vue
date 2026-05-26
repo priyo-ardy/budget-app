@@ -29,6 +29,7 @@
                 </button>
 
                 <button
+                    @click="isCreateModalOpen = true"
                     class="flex items-center justify-center gap-2 bg-gradient-to-tr from-indigo-600 to-violet-500 hover:from-indigo-700 hover:to-violet-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all active:scale-95"
                 >
                     <PlusIcon class="h-4.5 w-4.5" />
@@ -262,12 +263,144 @@
                 </table>
             </div>
         </div>
+
+        <Teleport to="body">
+            <Transition
+                enter-active-class="transition duration-300 ease-out"
+                enter-from-class="opacity-0"
+                enter-to-class="opacity-100"
+                leave-active-class="transition duration-200 ease-in"
+                leave-from-class="opacity-100"
+                leave-to-class="opacity-0"
+            >
+                <div
+                    v-if="isCreateModalOpen"
+                    class="fixed inset-0 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+                >
+                    <div
+                        class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xl overflow-hidden transform transition-all animate-in zoom-in-95 duration-200"
+                    >
+                        <div
+                            class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between"
+                        >
+                            <div>
+                                <h3
+                                    class="text-base font-bold text-slate-900 dark:text-white tracking-tight"
+                                >
+                                    Tambah Anggota Tim
+                                </h3>
+                                <p
+                                    class="text-[11px] text-slate-400 font-medium mt-0.5"
+                                >
+                                    Daftarkan pengguna baru ke dalam ekosistem
+                                    platform.
+                                </p>
+                            </div>
+                            <button
+                                @click="isCreateModalOpen = false"
+                                class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
+                            >
+                                <XMarkIcon class="h-5 w-5" />
+                            </button>
+                        </div>
+
+                        <form
+                            @submit.prevent="submitCreateUser"
+                            class="p-6 space-y-4"
+                        >
+                            <div class="space-y-1.5">
+                                <label
+                                    class="text-[11px] uppercase tracking-wider font-bold text-slate-400 dark:text-slate-500"
+                                    >Nama Lengkap</label
+                                >
+                                <input
+                                    v-model="form.name"
+                                    type="text"
+                                    required
+                                    class="w-full text-xs px-3.5 py-2.5 bg-slate-50/60 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+                                    placeholder="Masukkan nama lengkap..."
+                                />
+                                <p
+                                    v-if="form.errors.name"
+                                    class="text-[11px] text-rose-500 font-medium animate-pulse"
+                                >
+                                    {{ form.errors.name }}
+                                </p>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label
+                                    class="text-[11px] uppercase tracking-wider font-bold text-slate-400 dark:text-slate-500"
+                                    >Alamat Email</label
+                                >
+                                <input
+                                    v-model="form.email"
+                                    type="email"
+                                    required
+                                    class="w-full text-xs px-3.5 py-2.5 bg-slate-50/60 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+                                    placeholder="contoh: ardy@sina.com"
+                                />
+                                <p
+                                    v-if="form.errors.email"
+                                    class="text-[11px] text-rose-500 font-medium animate-pulse"
+                                >
+                                    {{ form.errors.email }}
+                                </p>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label
+                                    class="text-[11px] uppercase tracking-wider font-bold text-slate-400 dark:text-slate-500"
+                                    >Password Sementara</label
+                                >
+                                <input
+                                    v-model="form.password"
+                                    type="password"
+                                    required
+                                    class="w-full text-xs px-3.5 py-2.5 bg-slate-50/60 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+                                    placeholder="Minimal 8 karakter..."
+                                />
+                                <p
+                                    v-if="form.errors.password"
+                                    class="text-[11px] text-rose-500 font-medium animate-pulse"
+                                >
+                                    {{ form.errors.password }}
+                                </p>
+                            </div>
+
+                            <div
+                                class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100 dark:border-slate-800 mt-6"
+                            >
+                                <button
+                                    type="button"
+                                    @click="isCreateModalOpen = false"
+                                    class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="submit"
+                                    :disabled="form.processing"
+                                    class="px-4 py-2 text-xs font-semibold rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-md shadow-indigo-500/25 transition-all disabled:opacity-50"
+                                >
+                                    {{
+                                        form.processing
+                                            ? "Menyimpan..."
+                                            : "Simpan Pengguna"
+                                    }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </Transition>
+        </Teleport>
     </div>
 </template>
 
 <script setup>
 import { ref, computed } from "vue";
-import { router } from "@inertiajs/vue3";
+import { router, useForm } from "@inertiajs/vue3";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout.vue";
 import {
     PlusIcon,
@@ -277,11 +410,34 @@ import {
     PencilSquareIcon,
     ArrowUpTrayIcon,
     ChevronDownIcon,
+    XMarkIcon,
 } from "@heroicons/vue/24/outline";
 
 const props = defineProps({
     users: Array,
 });
+
+// --- STATE MANAGEMENT MODAL ---
+const isCreateModalOpen = ref(false);
+
+// --- INERTIA FORM STATE ---
+const form = useForm({
+    name: "",
+    email: "",
+    password: "", // Opsional, atau bisa di-generate otomatis di backend
+    is_active: true,
+});
+
+// --- SUBMIT METHOD ---
+const submitCreateUser = () => {
+    form.post("/users", {
+        preserveScroll: true,
+        onSuccess: () => {
+            isCreateModalOpen.value = false; // Tutup modal jika sukses
+            form.reset(); // Kosongkan inputan form
+        },
+    });
+};
 
 defineOptions({ layout: AuthenticatedLayout });
 
